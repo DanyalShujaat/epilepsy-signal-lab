@@ -1,22 +1,34 @@
-# Signal Lab — EEG Pattern Explorer
+# Epilepsy Signal Lab
 
-An interactive, responsive frontend for exploring EEG signal recordings across interictal, preictal, and ictal stages. It shows actual waveform samples and six numerical features calculated from the complete recordings. This is a research visualization, not a diagnostic device.
+Explore 150 EEG recordings across interictal, preictal, and ictal stages. The browser shows segments of actual waveforms and compares six features calculated from the full recordings.
+
+[Open Signal Lab](https://danyalshujaat.github.io/epilepsy-signal-lab/)
+
+## Explore the recordings
+
+Select a stage and recording to inspect a waveform. Compare mean amplitude, standard deviation, range, root-mean-square amplitude, zero-crossing rate, and average absolute change between consecutive samples.
 
 ## Run locally
 
-```bash
+Run this from the repository root, then open <http://localhost:8000>.
+
+```sh
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000`. The frontend is plain HTML, CSS, and JavaScript, with no build step.
+The browser reads [data.json](data.json), which contains display traces and derived features. See the [original EEG study](https://journals.physiology.org/doi/full/10.1152/jn.00055.2024) for research context. The raw CSV recordings are separate from this repository. To rebuild the JSON with your own copy, place the CSVs in the `Interictal`, `Preictal`, and `Ictal` subfolders of a source directory.
 
-
-```bash
+```sh
 python prepare_data.py --source /path/to/CSV
 ```
 
-The source recordings are not republished here. See the research description [Nonlinear analysis and recognition of epileptic EEG signals in different stages](https://journals.physiology.org/doi/full/10.1152/jn.00055.2024) for context on this 50-recordings-per-stage dataset. The repository contains derived features and display traces, not clinical results. A proper prediction study would require patient independent validation.
+## Run the classifier
 
-An exploratory three-stage classifier can be run with `python train_model.py` after installing scikit-learn. It uses a stratified file-level split and reports a confusion matrix. Its score must not be interpreted as patient-independent or clinical performance.
+[train_model.py](train_model.py) fits a logistic regression model on the six features and prints a classification report and confusion matrix.
 
+```sh
+python -m pip install scikit-learn
+python train_model.py
+```
 
+The script tests on recordings held out by file. It provides no patient-level validation and is intended for learning, separate from the browser explorer.
