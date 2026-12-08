@@ -1,6 +1,6 @@
 """Build a small, reproducible explorer dataset from the local EEG CSV recordings.
 
-Run: python prepare_data.py --source "C:/Users/HP/Epilipsy/CSV"
+Run: python prepare_data.py --source "/path/to/CSV"
 The original recordings are deliberately not copied into the public repository.
 """
 import argparse
@@ -44,7 +44,7 @@ def main():
                             "signal": [round(x, 2) for x in signal[::max(1, len(signal) // 240)][:240]]})
     if not records:
         raise SystemExit("No usable recordings found")
-    labels = ["Mean", "Variation", "Range", "RMS power", "Zero crossing", "Change rate"]
+    labels = ["Mean", "Variation", "Range", "RMS amplitude", "Zero crossing", "Change rate"]
     summary = {stage.lower(): {label: round(mean(r["features"][i] for r in records if r["stage"] == stage.lower()), 3)
                                for i, label in enumerate(labels)} for stage in ("Interictal", "Preictal", "Ictal")}
     Path("data.json").write_text(json.dumps({"records": records, "summary": summary, "features": labels}, separators=(",", ":")), encoding="utf-8")
